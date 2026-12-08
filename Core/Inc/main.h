@@ -57,6 +57,10 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define BUTTON_SEND_Pin GPIO_PIN_1
+#define BUTTON_SEND_GPIO_Port GPIOA
+#define LED_RECEIVE_Pin GPIO_PIN_2
+#define LED_RECEIVE_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 
