@@ -43,7 +43,10 @@
 UART_HandleTypeDef huart1;
 
 /* USER CODE BEGIN PV */
-
+volatile static uint8_t rx_byte;
+static volatile uint8_t rx_toggle_pending = 0;
+volatile static GPIO_PinState btn_prev = GPIO_PIN_SET;
+volatile static uint32_t btn_last_tick = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -90,7 +93,7 @@ int main(void)
   MX_GPIO_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  HAL_UART_Receive_IT(&huart1, (uint8_t *)&rx_byte, 1);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -100,6 +103,21 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    GPIO_PinState btn = HAL_GPIO_ReadPin(BUTTON_SEND_GPIO_Port, BUTTON_SEND_Pin);
+    if (btn != btn_prev && HAL_GetTick() - btn_last_tick > 50) {
+      btn_last_tick = HAL_GetTick();
+      if (btn == GPIO_PIN_RESET) {
+        uint8_t cmd = 'T'; // just some information
+        HAL_UART_Transmit(&huart1, &cmd, 1, 10);
+      }
+      btn_prev = btn;
+    }
+
+    // Тогл LED виконується тут, у main, а не в перериванні
+    if (rx_toggle_pending) {
+      rx_toggle_pending = 0;
+      HAL_GPIO_TogglePin(LED_RECEIVE_GPIO_Port, LED_RECEIVE_Pin);
+    }
   }
   /* USER CODE END 3 */
 }
@@ -215,6 +233,12 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
+  if (huart->Instance == USART1) {
+    if (rx_byte == 'T') rx_toggle_pending = 1;
+    HAL_UART_Receive_IT(&huart1, (uint8_t *)&rx_byte, 1);
+  }
+}
 
 /* USER CODE END 4 */
 
