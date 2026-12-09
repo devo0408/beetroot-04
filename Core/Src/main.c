@@ -40,14 +40,19 @@
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
+UART_HandleTypeDef huart1;
 
 /* USER CODE BEGIN PV */
-
+volatile static uint8_t rx_byte;
+static volatile uint8_t rx_toggle_pending = 0;
+volatile static GPIO_PinState btn_prev = GPIO_PIN_SET;
+volatile static uint32_t btn_last_tick = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
+static void MX_USART1_UART_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -86,8 +91,9 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  HAL_UART_Receive_IT(&huart1, (uint8_t *)&rx_byte, 1);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -97,6 +103,21 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    GPIO_PinState btn = HAL_GPIO_ReadPin(BUTTON_SEND_GPIO_Port, BUTTON_SEND_Pin);
+    if (btn != btn_prev && HAL_GetTick() - btn_last_tick > 50) {
+      btn_last_tick = HAL_GetTick();
+      if (btn == GPIO_PIN_RESET) {
+        uint8_t cmd = 'T'; // just some information
+        HAL_UART_Transmit(&huart1, &cmd, 1, 10);
+      }
+      btn_prev = btn;
+    }
+
+    // Тогл LED виконується тут, у main, а не в перериванні
+    if (rx_toggle_pending) {
+      rx_toggle_pending = 0;
+      HAL_GPIO_TogglePin(LED_RECEIVE_GPIO_Port, LED_RECEIVE_Pin);
+    }
   }
   /* USER CODE END 3 */
 }
@@ -143,12 +164,46 @@ void SystemClock_Config(void)
 }
 
 /**
+  * @brief USART1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_USART1_UART_Init(void)
+{
+
+  /* USER CODE BEGIN USART1_Init 0 */
+
+  /* USER CODE END USART1_Init 0 */
+
+  /* USER CODE BEGIN USART1_Init 1 */
+
+  /* USER CODE END USART1_Init 1 */
+  huart1.Instance = USART1;
+  huart1.Init.BaudRate = 115200;
+  huart1.Init.WordLength = UART_WORDLENGTH_8B;
+  huart1.Init.StopBits = UART_STOPBITS_1;
+  huart1.Init.Parity = UART_PARITY_NONE;
+  huart1.Init.Mode = UART_MODE_TX_RX;
+  huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart1.Init.OverSampling = UART_OVERSAMPLING_16;
+  if (HAL_UART_Init(&huart1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USART1_Init 2 */
+
+  /* USER CODE END USART1_Init 2 */
+
+}
+
+/**
   * @brief GPIO Initialization Function
   * @param None
   * @retval None
   */
 static void MX_GPIO_Init(void)
 {
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
   /* USER CODE BEGIN MX_GPIO_Init_1 */
 
   /* USER CODE END MX_GPIO_Init_1 */
@@ -156,12 +211,34 @@ static void MX_GPIO_Init(void)
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOA_CLK_ENABLE();
 
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(LED_RECEIVE_GPIO_Port, LED_RECEIVE_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin : BUTTON_SEND_Pin */
+  GPIO_InitStruct.Pin = BUTTON_SEND_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(BUTTON_SEND_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : LED_RECEIVE_Pin */
+  GPIO_InitStruct.Pin = LED_RECEIVE_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(LED_RECEIVE_GPIO_Port, &GPIO_InitStruct);
+
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
   /* USER CODE END MX_GPIO_Init_2 */
 }
 
 /* USER CODE BEGIN 4 */
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
+  if (huart->Instance == USART1) {
+    if (rx_byte == 'T') rx_toggle_pending = 1;
+    HAL_UART_Receive_IT(&huart1, (uint8_t *)&rx_byte, 1);
+  }
+}
 
 /* USER CODE END 4 */
 
