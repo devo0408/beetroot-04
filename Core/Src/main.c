@@ -21,7 +21,9 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "app.h"
+// #include "ssd1306_tests.h"
+// #include "ssd1306_fonts.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -90,7 +92,11 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
-
+  App_Params app_params = {
+    .hi2c = &hi2c1,
+  };
+  App_Init(&app_params);
+  App_Run();
   /* USER CODE END 2 */
 
   /* Infinite loop */
