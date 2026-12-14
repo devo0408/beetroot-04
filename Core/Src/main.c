@@ -92,9 +92,20 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
+  const clock_datetime_t initial_datetime = {
+    .hours = 2,
+    .minutes = 13,
+    .seconds = 28,
+    .weekday = 2,
+    .day = 14,
+    .month = 12,
+    .year = 2026
+  };
+
   App_Params app_params = {
     .hi2c = &hi2c1,
-    .pollInterval_ms = 100
+    .pollInterval_ms = 100,
+    //.initial_datetime = &initial_datetime
   };
   App_Init(&app_params);
   App_Run();

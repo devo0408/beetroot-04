@@ -18,6 +18,11 @@ void App_Init(const App_Params *params)
 
   display_init();
   clock_init(app_params.hi2c);
+
+  if (app_params.initial_datetime != NULL)
+  {
+    clock_set(app_params.initial_datetime);
+  }
 }
 
 void App_Run(void)
@@ -35,7 +40,6 @@ void App_Run(void)
           last_sec = now.seconds;
           display_show_datetime(&now);
         }
-
     }
   }
 }
