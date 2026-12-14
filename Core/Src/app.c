@@ -5,7 +5,7 @@
 static App_Params app_params;
 
 static uint8_t last_sec = 0xFF; // 255, max value
-static uint8_t last_poll = 0;
+static uint32_t last_poll = 0;
 
 static uint32_t pollInterval_ms;
 
@@ -29,6 +29,7 @@ void App_Run(void)
     if (HAL_GetTick() - last_poll >= pollInterval_ms)
     {
         last_poll = HAL_GetTick();
+        clock_read(&now);
         if (now.seconds != last_sec)
         {
           last_sec = now.seconds;
@@ -36,9 +37,5 @@ void App_Run(void)
         }
 
     }
-
-    // clock_read(&now);
-    // display_show_datetime(&now);
-    // HAL_Delay(100);
   }
 }
