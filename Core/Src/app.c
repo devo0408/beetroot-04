@@ -1,20 +1,44 @@
 #include "app.h"
-#include "ssd1306.h"
-#include "ds1307_for_stm32_hal.h"
+#include "clock.h"
+#include "display.h"
 
 static App_Params app_params;
+
+static uint8_t last_sec = 0xFF; // 255, max value
+static uint8_t last_poll = 0;
+
+static uint32_t pollInterval_ms;
+
 
 void App_Init(const App_Params *params)
 {
   app_params = *params;
 
-  ssd1306_Init();
-  DS1307_Init(app_params.hi2c);
+  pollInterval_ms = app_params.pollInterval_ms;
+
+  display_init();
+  clock_init(app_params.hi2c);
 }
 
 void App_Run(void)
 {
+  clock_datetime_t now;
+
   while (1)
   {
+    if (HAL_GetTick() - last_poll >= pollInterval_ms)
+    {
+        last_poll = HAL_GetTick();
+        if (now.seconds != last_sec)
+        {
+          last_sec = now.seconds;
+          display_show_datetime(&now);
+        }
+
+    }
+
+    // clock_read(&now);
+    // display_show_datetime(&now);
+    // HAL_Delay(100);
   }
 }

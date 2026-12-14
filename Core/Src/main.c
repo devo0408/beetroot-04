@@ -94,6 +94,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   App_Params app_params = {
     .hi2c = &hi2c1,
+    .pollInterval_ms = 100
   };
   App_Init(&app_params);
   App_Run();

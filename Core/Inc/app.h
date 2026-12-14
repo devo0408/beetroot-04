@@ -6,6 +6,7 @@
 typedef struct
 {
   I2C_HandleTypeDef *hi2c;
+  uint32_t pollInterval_ms;
 } App_Params;
 
 void App_Init(const App_Params *params);
