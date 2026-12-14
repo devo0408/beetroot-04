@@ -32,7 +32,10 @@ message("Build type: " ${CMAKE_BUILD_TYPE})
 enable_language(C ASM)
 
 # Create an executable object type
-add_executable(${CMAKE_PROJECT_NAME})
+add_executable(${CMAKE_PROJECT_NAME}
+        Core/Inc/components/display/display.h
+        Core/Inc/components/clock/clock.h
+        Core/Src/components/clock/clock.c)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
@@ -45,11 +48,21 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
+    Drivers/ssd1306/ssd1306.c
+    Drivers/ssd1306/ssd1306_fonts.c
+    Drivers/ssd1306/ssd1306_tests.c
+    Core/Src/app.c
+    Core/Src/components/display/display.c
+    Drivers/ds1307/ds1307_for_stm32_hal.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
+    Drivers/ssd1306
+    Drivers/ds1307
+    Core/Inc/components/clock
+    Core/Inc/components/display
 )
 
 # Add project symbols (macros)
