@@ -35,7 +35,9 @@ enable_language(C ASM)
 add_executable(${CMAKE_PROJECT_NAME}
         Core/Inc/components/display/display.h
         Core/Inc/components/clock/clock.h
-        Core/Src/components/clock/clock.c)
+        Core/Src/components/clock/clock.c
+        Core/Inc/components/sensor/sensor.h
+        Core/Src/components/sensor/sensor.c)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
@@ -54,6 +56,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/app.c
     Core/Src/components/display/display.c
     Drivers/ds1307/ds1307_for_stm32_hal.c
+    Drivers/bme280/bme280.c
 )
 
 # Add include paths
@@ -61,8 +64,10 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
     Drivers/ssd1306
     Drivers/ds1307
+    Drivers/bme280
     Core/Inc/components/clock
     Core/Inc/components/display
+    Core/Inc/components/sensor
 )
 
 # Add project symbols (macros)

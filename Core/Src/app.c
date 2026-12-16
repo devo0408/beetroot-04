@@ -34,12 +34,16 @@ void App_Run(void)
     if (HAL_GetTick() - last_poll >= pollInterval_ms)
     {
         last_poll = HAL_GetTick();
+
         clock_read(&now);
         if (now.seconds != last_sec)
         {
           last_sec = now.seconds;
           display_show_datetime(&now);
         }
+
+
+
     }
   }
 }

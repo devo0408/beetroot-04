@@ -105,7 +105,7 @@ int main(void)
   App_Params app_params = {
     .hi2c = &hi2c1,
     .pollInterval_ms = 100,
-    //.initial_datetime = &initial_datetime
+    .initial_datetime = &initial_datetime
   };
   App_Init(&app_params);
   App_Run();
