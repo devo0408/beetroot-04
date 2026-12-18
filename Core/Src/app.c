@@ -1,6 +1,7 @@
 #include "app.h"
 #include "clock.h"
 #include "display.h"
+#include "sensor.h"
 
 static App_Params app_params;
 
@@ -18,6 +19,7 @@ void App_Init(const App_Params *params)
 
   display_init();
   clock_init(app_params.hi2c);
+  sensor_init(app_params.hi2c);
 
   if (app_params.initial_datetime != NULL)
   {
@@ -28,18 +30,24 @@ void App_Init(const App_Params *params)
 void App_Run(void)
 {
   clock_datetime_t now;
+  sensor_data_t env;
 
   while (1)
   {
     if (HAL_GetTick() - last_poll >= pollInterval_ms)
     {
         last_poll = HAL_GetTick();
+
         clock_read(&now);
         if (now.seconds != last_sec)
         {
           last_sec = now.seconds;
-          display_show_datetime(&now);
+          sensor_read(&env);
+          display_show(&now, &env);
         }
+
+
+
     }
   }
 }
