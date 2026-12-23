@@ -61,6 +61,7 @@ void Error_Handler(void);
 #define DEBUG_LED_GPIO_Port GPIOC
 #define BTN_Pin GPIO_PIN_1
 #define BTN_GPIO_Port GPIOA
+#define BTN_EXTI_IRQn EXTI1_IRQn
 #define ESP_CS_Pin GPIO_PIN_4
 #define ESP_CS_GPIO_Port GPIOA
 
