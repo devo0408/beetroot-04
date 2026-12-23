@@ -95,33 +95,33 @@ int main(void)
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
 
-  GPIO_PinState stable_state = GPIO_PIN_SET;  // debounced state (pull-up: released = SET)
-  GPIO_PinState last_raw     = GPIO_PIN_SET;  // last raw reading
-  uint32_t      last_change  = 0;             // tick of last raw change
+  // GPIO_PinState stable_state = GPIO_PIN_SET;  // debounced state (pull-up: released = SET)
+  // GPIO_PinState last_raw     = GPIO_PIN_SET;  // last raw reading
+  // uint32_t      last_change  = 0;             // tick of last raw change
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    GPIO_PinState raw = HAL_GPIO_ReadPin(BTN_GPIO_Port, BTN_Pin);
+    // GPIO_PinState raw = HAL_GPIO_ReadPin(BTN_GPIO_Port, BTN_Pin);
 
     // any change of the raw level restarts the debounce timer
-    if (raw != last_raw)
-    {
-      last_raw = raw;
-      last_change = HAL_GetTick();
-    }
+    // if (raw != last_raw)
+    // {
+    //   last_raw = raw;
+    //   last_change = HAL_GetTick();
+    // }
 
     // accept the new level only after it has been stable for DEBOUNCE_MS
-    if (raw != stable_state && HAL_GetTick() - last_change >= DEBOUNCE_MS)
-    {
-      stable_state = raw;
-      if (stable_state == GPIO_PIN_RESET)  // pressed (falling edge)
-      {
-        HAL_GPIO_TogglePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin);
-      }
-    }
+    // if (raw != stable_state && HAL_GetTick() - last_change >= DEBOUNCE_MS)
+    // {
+    //   stable_state = raw;
+    //   if (stable_state == GPIO_PIN_RESET)  // pressed (falling edge)
+    //   {
+    //     HAL_GPIO_TogglePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin);
+    //   }
+    // }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
