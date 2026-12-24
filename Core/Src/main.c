@@ -45,7 +45,8 @@ I2C_HandleTypeDef hi2c1;
 SPI_HandleTypeDef hspi1;
 
 /* USER CODE BEGIN PV */
-
+static volatile GPIO_PinState last_raw     = GPIO_PIN_SET;  // last raw reading
+static volatile uint32_t      last_change  = 0;             // tick of last raw change
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -95,33 +96,22 @@ int main(void)
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
 
-  // GPIO_PinState stable_state = GPIO_PIN_SET;  // debounced state (pull-up: released = SET)
-  // GPIO_PinState last_raw     = GPIO_PIN_SET;  // last raw reading
-  // uint32_t      last_change  = 0;             // tick of last raw change
+  GPIO_PinState stable_state = GPIO_PIN_SET;
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    // GPIO_PinState raw = HAL_GPIO_ReadPin(BTN_GPIO_Port, BTN_Pin);
+    GPIO_PinState raw = last_raw; // data snapshot for iteration
+    uint32_t changed  = last_change;
 
-    // any change of the raw level restarts the debounce timer
-    // if (raw != last_raw)
-    // {
-    //   last_raw = raw;
-    //   last_change = HAL_GetTick();
-    // }
+    if (raw != stable_state && HAL_GetTick() - changed >= DEBOUNCE_MS) {
+    {
+      stable_state = raw;
 
-    // accept the new level only after it has been stable for DEBOUNCE_MS
-    // if (raw != stable_state && HAL_GetTick() - last_change >= DEBOUNCE_MS)
-    // {
-    //   stable_state = raw;
-    //   if (stable_state == GPIO_PIN_RESET)  // pressed (falling edge)
-    //   {
-    //     HAL_GPIO_TogglePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin);
-    //   }
-    // }
+      HAL_GPIO_WritePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin, stable_state);
+    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -266,7 +256,7 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(ESP_CS_GPIO_Port, ESP_CS_Pin, GPIO_PIN_SET);
@@ -281,7 +271,7 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin : BTN_Pin */
   GPIO_InitStruct.Pin = BTN_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING_FALLING;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(BTN_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : ESP_CS_Pin */
@@ -301,6 +291,13 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
+  if(GPIO_Pin == BTN_Pin) {
+    last_raw = HAL_GPIO_ReadPin(BTN_GPIO_Port, BTN_Pin);
+    last_change = HAL_GetTick();
+  }
+}
 
 /* USER CODE END 4 */
 
