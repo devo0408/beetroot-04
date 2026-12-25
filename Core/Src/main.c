@@ -19,9 +19,10 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 
+
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <stdbool.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -97,7 +98,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
   GPIO_PinState stable_state = GPIO_PIN_SET;
-  uint8_t spi_msg = 0;
+  bool pending = false;
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -110,9 +111,19 @@ int main(void)
     if (raw != stable_state && HAL_GetTick() - changed >= DEBOUNCE_MS)
     {
       stable_state = raw;
-      spi_msg = stable_state ? 0 : 1;
-
       HAL_GPIO_WritePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin, stable_state);
+
+      pending = true;
+    }
+
+    HAL_SPI_StateTypeDef spi_state = HAL_SPI_GetState(&hspi1);
+    if (pending && spi_state == HAL_SPI_STATE_READY) {
+
+      HAL_GPIO_WritePin(ESP_CS_GPIO_Port, ESP_CS_Pin, GPIO_PIN_RESET);
+      uint8_t spi_msg = stable_state ? 0 : 1;
+      HAL_SPI_Transmit_IT(&hspi1, &spi_msg, 1);
+
+      pending = false;
     }
     /* USER CODE END WHILE */
 
@@ -294,10 +305,20 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
-void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
-  if(GPIO_Pin == BTN_Pin) {
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+  if(GPIO_Pin == BTN_Pin)
+  {
     last_raw = HAL_GPIO_ReadPin(BTN_GPIO_Port, BTN_Pin);
     last_change = HAL_GetTick();
+  }
+}
+
+void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
+{
+  if (hspi->Instance == SPI1)
+  {
+    HAL_GPIO_WritePin(ESP_CS_GPIO_Port, ESP_CS_Pin, GPIO_PIN_SET);
   }
 }
 
