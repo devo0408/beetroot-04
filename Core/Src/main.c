@@ -106,7 +106,7 @@ int main(void)
     GPIO_PinState raw = last_raw; // data snapshot for iteration
     uint32_t changed  = last_change;
 
-    if (raw != stable_state && HAL_GetTick() - changed >= DEBOUNCE_MS) {
+    if (raw != stable_state && HAL_GetTick() - changed >= DEBOUNCE_MS)
     {
       stable_state = raw;
 
