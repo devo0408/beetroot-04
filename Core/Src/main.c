@@ -97,6 +97,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
   GPIO_PinState stable_state = GPIO_PIN_SET;
+  uint8_t spi_msg = 0;
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -109,6 +110,7 @@ int main(void)
     if (raw != stable_state && HAL_GetTick() - changed >= DEBOUNCE_MS)
     {
       stable_state = raw;
+      spi_msg = stable_state ? 0 : 1;
 
       HAL_GPIO_WritePin(DEBUG_LED_GPIO_Port, DEBUG_LED_Pin, stable_state);
     }
