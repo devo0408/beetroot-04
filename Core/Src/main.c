@@ -31,7 +31,9 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define LED_PIN      13U   // PC13, active-low
+#define BTN_PIN      0U    // PA0, to GND when pressed
+#define BUTTON_MS    20U   // button sample period, debounce
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -42,7 +44,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+static const uint32_t periods_ms[] = { 1000U, 500U, 250U, 100U };
+#define PERIODS_COUNT (sizeof(periods_ms) / sizeof(periods_ms[0]))
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -87,7 +90,16 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
+  RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN | RCC_AHB1ENR_GPIOCEN;
 
+  // LED: PC13 output
+  GPIOC->MODER = (GPIOC->MODER & ~(3U << (LED_PIN * 2U))) | (1U << (LED_PIN * 2U));
+
+  // Button: PA0 input pull-up
+  GPIOA->PUPDR = (GPIOA->PUPDR & ~(3U << (BTN_PIN * 2U))) | (1U << (BTN_PIN * 2U));
+
+  uint32_t idx = 0, led_ms = 0, btn_ms = 0;
+  uint8_t  was_pressed = 0;
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -97,6 +109,30 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+
+    // SysTick is already running at 1 ms
+    if (!(SysTick->CTRL & SysTick_CTRL_COUNTFLAG_Msk))
+    {
+        continue; // wait for the next 1 ms tick
+    }
+
+    if (++btn_ms >= BUTTON_MS)
+    {
+      btn_ms = 0;
+      uint8_t pressed = !(GPIOA->IDR & (1U << BTN_PIN));
+      if (pressed && !was_pressed)
+      {
+        idx = (idx + 1U) % PERIODS_COUNT;
+        led_ms = periods_ms[idx]; // toggle right away on press
+      }
+      was_pressed = pressed;
+    }
+
+    if (++led_ms >= periods_ms[idx])
+    {
+      led_ms = 0;
+      GPIOC->ODR ^= (1U << LED_PIN);
+    }
   }
   /* USER CODE END 3 */
 }
