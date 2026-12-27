@@ -21,6 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>
 
 /* USER CODE END Includes */
 
@@ -31,6 +32,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define ADC_BUF_LEN 64
+#define SEND_PERIOD_MS 100
 
 /* USER CODE END PD */
 
@@ -47,7 +50,9 @@ UART_HandleTypeDef huart1;
 DMA_HandleTypeDef hdma_usart1_tx;
 
 /* USER CODE BEGIN PV */
-
+volatile uint16_t adc_buf[ADC_BUF_LEN];
+char tx_buf[32];
+uint32_t last_sent;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -98,7 +103,7 @@ int main(void)
   MX_ADC1_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_buf, ADC_BUF_LEN);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -108,6 +113,17 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    if (HAL_GetTick() - last_sent >= SEND_PERIOD_MS && huart1.gState == HAL_UART_STATE_READY)
+    {
+      last_sent = HAL_GetTick();
+      uint32_t sum = 0;
+      for (int i = 0; i < ADC_BUF_LEN; i++)
+      {
+        sum += adc_buf[i];
+      }
+      int len = snprintf(tx_buf, sizeof(tx_buf), "%lu\r\n", sum / ADC_BUF_LEN);
+      HAL_UART_Transmit_DMA(&huart1, (uint8_t *)tx_buf, len);
+    }
   }
   /* USER CODE END 3 */
 }
